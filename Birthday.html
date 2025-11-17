@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Priya & Arjun Wedding</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Playfair Display', serif;
+    background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+    height: 100vh;
+    overflow: hidden;
+    color: #5d3a1a;
+    position: relative;
+  }
+
+  /* Falling Petals */
+  .petals { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1; }
+  .petal {
+    position:absolute; width:22px; height:32px;
+    background:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50,10 Q70,30 90,50 Q70,70 50,90 Q30,70 10,50 Q30,30 50,10" fill="%23ff69b4"/></svg>') center/cover no-repeat;
+    animation:fall linear infinite; opacity:0.7;
+  }
+  @keyframes fall { 0%{transform:translateY(-100px)} 100%{transform:translateY(110vh) rotate(360deg)} }
+
+  .scene { position:absolute; top:0; left:0; width:100%; height:100vh; transition:all 1.2s ease; opacity:0; visibility:hidden; display:flex; align-items:center; justify-content:center; }
+  .scene.active { opacity:1; visibility:visible; z-index:10; }
+
+  /* Scene 1 - Closed Card */
+  #scene1 .closed-card {
+    width:310px; height:430px; background:#fff; border:12px solid #d4af37; border-radius:20px;
+    box-shadow:0 30px 80px rgba(0,0,0,0.4); cursor:pointer;
+    background:url('https://i.imgur.com/2p0F0hT.png') center/cover;
+  }
+  .closed-card::before { content:""; position:absolute; inset:0; background:linear-gradient(45deg,transparent 30%,rgba(255,255,255,0.4)50%,transparent 70%); transform:translateX(-100%); animation:shine 4s infinite; }
+  @keyframes shine { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
+  .tap-text { margin-top:50px; font-size:28px; color:#8b4513; animation:pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+
+  /* Scene 2 - Couple Intro */
+  #scene2 { background:linear-gradient(135deg,#667eea,#764ba2); flex-direction:column; padding:40px; text-align:center; }
+  .couple-photos { display:flex; justify-content:center; gap:40px; margin-bottom:40px; }
+  .portrait { width:155px; height:155px; border-radius:50%; border:10px solid #d4af37; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,0.5); }
+  .portrait img { width:100%; height:100%; object-fit:cover; }
+  .couple-names { font-family:'Great Vibes',cursive; font-size:72px; color:#ffd700; text-shadow:0 0 40px gold; animation:shimmer 5s infinite; }
+  .tagline { font-size:32px; color:#fff; margin-top:20px; font-style:italic; }
+
+  /* Scene 3 - FULL SCREEN CARD (No Scroll) */
+  #scene3 { background:linear-gradient(135deg,#ff9a9e,#fad0c4); padding:20px; }
+  .full-card {
+    width:100%; height:100vh; max-width:420px; margin:0 auto;
+    background:#fffefc; border:16px double #d4af37; border-radius:28px;
+    padding:45px 35px; display:flex; flex-direction:column; justify-content:space-between;
+    box-shadow:0 30px 100px rgba(0,0,0,0.4);
+    background-image:radial-gradient(circle at 20% 20%, rgba(255,182,193,0.2) 0%, transparent 50%),
+                      radial-gradient(circle at 80% 80%, rgba(255,105,180,0.2) 0%, transparent 50%);
+  }
+  .header { font-family:'Great Vibes',cursive; font-size:38px; text-align:center; color:#8b4513; }
+  .big-names { font-family:'Great Vibes',cursive; font-size:78px; text-align:center; color:#b8860b; margin:20px 0; line-height:1; }
+  .big-names .and { font-size:110px; animation:sparkle 3s infinite; }
+  .divider { height:4px; background:linear-gradient(to right,transparent,#d4af37,transparent); margin:25px 0; }
+  .section { font-size:19px; line-height:1.9; text-align:center; }
+  .gold-box {
+    background:linear-gradient(45deg,#d4af37,#ffd700); padding:18px; border-radius:15px;
+    color:#5d3a1a; font-weight:bold; font-size:24px; text-align:center; margin:20px 0;
+    box-shadow:0 10px 30px rgba(0,0,0,0.3);
+  }
+  .countdown { text-align:center; margin:20px 0; font-size:24px; }
+  .countdown span { display:inline-block; background:#d4af37; color:#5d3a1a; width:68px; height:68px; margin:0 6px; border-radius:12px; line-height:68px; font-size:26px; font-weight:bold; }
+
+  #music-btn { position:fixed; bottom:25px; right:25px; background:#e91e63; color:white; width:70px; height:70px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:40px; z-index:999; box-shadow:0 10px 40px rgba(0,0,0,0.5); cursor:pointer; }
+
+  .butterfly { position:fixed; width:55px; height:55px; pointer-events:none; z-index:100;
+    background:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50,20 Q70,10 90,30 Q80,50 70,60 Q60,50 50,40 Q40,50 30,60 Q20,50 10,30 Q30,10 50,20" fill="%23ff69b4"/></svg>') center/cover no-repeat;
+    animation:fly 12s linear infinite; }
+  @keyframes fly { 0%{transform:translate(0,0)} 100%{transform:translate(calc(100vw + 100px),-300px) rotate(360deg)} }
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@400;700&family=Cinzel&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="petals" id="petals"></div>
+
+<!-- Scene 1 -->
+<div class="scene active" id="scene1">
+  <div>
+    <div class="closed-card" onclick="openInvitation()"></div>
+    <div class="tap-text">✨ Tap to Open the Invitation ✨</div>
+  </div>
+</div>
+
+<!-- Scene 2 -->
+<div class="scene" id="scene2">
+  <div class="couple-photos">
+    <div class="portrait"><img src="https://via.placeholder.com/400?text=Bride+Photo" alt="Bride"></div>
+    <div class="portrait"><img src="https://via.placeholder.com/400?text=Groom+Photo" alt="Groom"></div>
+  </div>
+  <div class="couple-names">Priya & Arjun</div>
+  <div class="tagline">Two hearts, one destiny…</div>
+</div>
+
+<!-- Scene 3 - Full Screen Card (No Scroll) -->
+<div class="scene" id="scene3">
+  <div class="full-card">
+    <div>
+      <div class="header">You are Cordially Invited<br>to the Wedding Ceremony of</div>
+      <div class="big-names">Priya<br>&<span class="and">&</span><br>Arjun</div>
+      <div class="divider"></div>
+
+      <div class="section">
+        <strong>Daughter of</strong><br>Mr. Rajesh Sharma & Mrs. Anjali Sharma<br><br>
+        <strong>Son of</strong><br>Mr. Vikram Singh & Mrs. Neeta Singh
+      </div>
+
+      <div class="gold-box">
+        📅 28 December 2025<br>
+        🕒 07:00 PM onwards
+      </div>
+
+      <div class="section">
+        📍 <strong>The Grand Palace Banquet</strong><br>
+        Sector 18, Noida, Uttar Pradesh
+      </div>
+
+      <div class="section">
+        🐎 Barat Starting From:<br>C-45, Greater Kailash I, New Delhi
+      </div>
+
+      <div class="countdown" id="countdown"></div>
+
+      <div class="section" style="font-size:23px; font-style:italic; margin-top:10px;">
+        “We request your presence to bless us<br>with love, happiness & togetherness.”
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="music-btn" onclick="toggleMusic()">🎵</div>
+<audio id="bgmusic" loop>
+  <source src="https://assets.mixkit.co/sfx/preview/mixkit-romantic-bonfire-night-1298.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// Petals
+setInterval(() => {
+  const p = document.createElement('div'); p.className='petal';
+  p.style.left = Math.random()*100 + 'vw';
+  p.style.animationDuration = 8 + Math.random()*10 + 's';
+  document.getElementById('petals').appendChild(p);
+  setTimeout(()=>p.remove(), 20000);
+}, 500);
+
+// Open card
+function openInvitation() {
+  document.getElementById('scene1').classList.remove('active');
+  document.getElementById('scene2').classList.add('active');
+  confetti();
+  setTimeout(() => {
+    document.getElementById('scene2').style.opacity = '0';
+    setTimeout(() => {
+      document.getElementById('scene3').classList.add('active');
+      startCountdown();
+    }, 800);
+  }, 3800);
+}
+
+// Confetti
+function confetti() {
+  for(let i=0; i<300; i++) {
+    const c = document.createElement('div');
+    c.style.position='fixed'; c.style.left=Math.random()*100+'vw'; c.style.top='-20px';
+    c.style.width='14px'; c.style.height='14px';
+    c.style.background=['#ff69b4','#ffd700','#ff1493','#ff4500'][Math.floor(Math.random()*4)];
+    c.style.animation='fall 3s linear forwards';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(), 3000);
+  }
+}
+
+// Music & Countdown same as before
+let playing = false;
+const audio = document.getElementById('bgmusic');
+function toggleMusic() {
+  playing ? (audio.pause(), document.getElementById('music-btn').innerHTML='🔇') : (audio.play(), document.getElementById('music-btn').innerHTML='🔊');
+  playing = !playing;
+}
+
+function startCountdown() {
+  const wedding = new Date('2025-12-28 19:00:00');
+  setInterval(() => {
+    const diff = wedding - new Date();
+    const d = Math.floor(diff/(1000*60*60*24));
+    const h = Math.floor((diff%(1000*60*60*24))/(1000*60*60));
+    const m = Math.floor((diff%(1000*60*60))/(1000*60));
+    const s = Math.floor((diff%(1000*60))/1000);
+    document.getElementById('countdown').innerHTML = `
+      <span>${d}</span> Days <span>${h}</span> Hrs <span>${m}</span> Min <span>${s}</span> Sec
+    `;
+  }, 1000);
+}
+
+// Butterflies on tap + auto music
+document.body.addEventListener('click', e => {
+  if(e.target.id==='music-btn') return;
+  const b = document.createElement('div'); b.className='butterfly';
+  b.style.left = e.clientX - 30 + 'px'; b.style.top = e.clientY - 30 + 'px';
+  document.body.appendChild(b);
+  setTimeout(()=>b.remove(),12000);
+});
+document.body.addEventListener('touchstart',()=>{ if(!playing) toggleMusic(); },{once:true});
+</script>
+</body>
+</html>
